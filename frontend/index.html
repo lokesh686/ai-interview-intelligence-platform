@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.secondary:hover {
+            box-shadow: 0 10px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #c33;
+        }
+
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3c3;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .evaluation {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .score {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .feedback-section {
+            margin-top: 15px;
+        }
+
+        .feedback-section h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .feedback-section ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .feedback-section li {
+            margin-bottom: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .interview-list {
+            list-style: none;
+        }
+
+        .interview-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .interview-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎯 AI Interview System</h1>
+        <p class="subtitle">Practice interviews with AI-powered feedback</p>
+
+        <!-- Login Screen -->
+        <div id="loginScreen" class="screen active">
+            <div class="tabs">
+                <button class="tab active" onclick="showLoginTab()">Login</button>
+                <button class="tab" onclick="showRegisterTab()">Register</button>
+            </div>
+
+            <div id="loginForm">
+                <div id="loginError" class="error" style="display:none;"></div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUsername" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password">
+                </div>
+                <button onclick="login()">Login</button>
+            </div>
+
+            <div id="registerForm" style="display:none;">
+                <div id="registerError" class="error" style="display:none;"></div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="registerEmail" placeholder="Enter email">
+                </div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="registerUsername" placeholder="Choose username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="registerPassword" placeholder="Choose password">
+                </div>
+                <button onclick="register()">Register</button>
+            </div>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div id="dashboardScreen" class="screen">
+            <h2>Welcome, <span id="usernameDisplay"></span>!</h2>
+            <button onclick="showNewInterview()">Start New Interview</button>
+            <button class="secondary" onclick="logout()" style="margin-top:10px;">Logout</button>
+
+            <h3 style="margin-top:30px;">Your Interviews</h3>
+            <ul id="interviewList" class="interview-list"></ul>
+        </div>
+
+        <!-- New Interview Screen -->
+        <div id="newInterviewScreen" class="screen">
+            <h2>Start New Interview</h2>
+            <div class="form-group">
+                <label>Position</label>
+                <input type="text" id="position" placeholder="e.g., Software Engineer, Data Scientist">
+            </div>
+            <div class="form-group">
+                <label>Difficulty</label>
+                <select id="difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+            <button onclick="startInterview()">Begin Interview</button>
+            <button class="secondary" onclick="showDashboard()">Cancel</button>
+        </div>
+
+        <!-- Interview Screen -->
+        <div id="interviewScreen" class="screen">
+            <div id="questionSection">
+                <div class="question-card">
+                    <div class="question-text" id="currentQuestion"></div>
+                    <div class="form-group">
+                        <label>Your Answer</label>
+                        <textarea id="userAnswer" placeholder="Type your answer here..."></textarea>
+                    </div>
+                    <button onclick="submitAnswer()">Submit Answer</button>
+                </div>
+            </div>
+
+            <div id="evaluationSection" style="display:none;">
+                <div class="evaluation">
+                    <div class="score">Score: <span id="scoreDisplay"></span>/10</div>
+
+                    <!-- Rubric Scores -->
+                    <div id="rubricScoresSection" class="feedback-section"
+                        style="background:#fff3cd; padding:15px; border-radius:10px; margin-top:15px; border-left:4px solid #ffc107; display:none;">
+                        <h4 style="color:#856404; margin-bottom:12px;">📋 Rubric-Based Scores</h4>
+                        <div style="display:grid; gap:12px;">
+                            <div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                                    <strong>🎯 Problem Understanding</strong>
+                                    <span id="rubricProblem" style="font-weight:bold; color:#667eea;">-/10</span>
+                                </div>
+                                <div style="background:#e0e0e0; height:8px; border-radius:4px; overflow:hidden;">
+                                    <div id="rubricProblemBar"
+                                        style="background:#667eea; height:100%; width:0%; transition:width 0.5s;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                                    <strong>✅ Approach Correctness</strong>
+                                    <span id="rubricApproach" style="font-weight:bold; color:#667eea;">-/10</span>
+                                </div>
+                                <div style="background:#e0e0e0; height:8px; border-radius:4px; overflow:hidden;">
+                                    <div id="rubricApproachBar"
+                                        style="background:#667eea; height:100%; width:0%; transition:width 0.5s;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                                    <strong>🔍 Edge Cases</strong>
+                                    <span id="rubricEdge" style="font-weight:bold; color:#667eea;">-/10</span>
+                                </div>
+                                <div style="background:#e0e0e0; height:8px; border-radius:4px; overflow:hidden;">
+                                    <div id="rubricEdgeBar"
+                                        style="background:#667eea; height:100%; width:0%; transition:width 0.5s;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                                    <strong>💬 Communication</strong>
+                                    <span id="rubricComm" style="font-weight:bold; color:#667eea;">-/10</span>
+                                </div>
+                                <div style="background:#e0e0e0; height:8px; border-radius:4px; overflow:hidden;">
+                                    <div id="rubricCommBar"
+                                        style="background:#667eea; height:100%; width:0%; transition:width 0.5s;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Decomposition Analysis -->
+                    <div id="decompositionSection" class="feedback-section"
+                        style="background:#f8f9fa; padding:15px; border-radius:10px; margin-top:15px;">
+                        <h4 style="color:#667eea; margin-bottom:12px;">📊 Answer Analysis</h4>
+                        <div style="display:grid; gap:10px;">
+                            <div>
+                                <strong>💡 Conceptual Understanding:</strong>
+                                <p id="decompConceptual" style="margin:5px 0 0 0; color:#555;"></p>
+                            </div>
+                            <div>
+                                <strong>🔗 Logical Structure:</strong>
+                                <p id="decompLogical" style="margin:5px 0 0 0; color:#555;"></p>
+                            </div>
+                            <div>
+                                <strong>🔬 Technical Depth:</strong>
+                                <p id="decompTechnical" style="margin:5px 0 0 0; color:#555;"></p>
+                            </div>
+                            <div>
+                                <strong>💬 Communication Clarity:</strong>
+                                <p id="decompCommunication" style="margin:5px 0 0 0; color:#555;"></p>
+                            </div>
+                            <div id="redFlagsContainer" style="display:none;">
+                                <strong style="color:#c33;">🚩 Red Flags:</strong>
+                                <ul id="decompRedFlags" style="margin:5px 0 0 20px; color:#c33;"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feedback-section">
+                        <h4>Feedback</h4>
+                        <p id="feedbackText"></p>
+                    </div>
+                    <div class="feedback-section">
+                        <h4>Strengths</h4>
+                        <ul id="strengthsList"></ul>
+                    </div>
+                    <div class="feedback-section">
+                        <h4>Areas for Improvement</h4>
+                        <ul id="improvementsList"></ul>
+                    </div>
+                </div>
+                <button onclick="nextQuestion()">Next Question</button>
+                <button class="secondary" onclick="completeInterview()">Complete Interview</button>
+            </div>
+
+            <div id="loadingSection" class="loading" style="display:none;">
+                <div class="spinner"></div>
+                <p>AI is evaluating your answer...</p>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="screen">
+            <h2>Interview Complete! 🎉</h2>
+            <div class="evaluation">
+                <div class="score">Overall Score: <span id="overallScore"></span>/10</div>
+                <div class="feedback-section">
+                    <h4>Overall Feedback</h4>
+                    <p id="overallFeedback"></p>
+                </div>
+            </div>
+            <button onclick="showDashboard()">Back to Dashboard</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8001';
+        let token = localStorage.getItem('token');
+        let currentInterview = null;
+        let currentQuestion = null;
+
+        // Screen management
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showLoginTab() {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+        }
+
+        function showRegisterTab() {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+
+        // Auth functions
+        async function register() {
+            const email = document.getElementById('registerEmail').value;
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+
+            try {
+                const response = await fetch(`${API_URL}/api/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, username, password })
+                });
+
+                if (response.ok) {
+                    showLoginTab();
+                    document.getElementById('loginUsername').value = username;
+                    alert('Registration successful! Please login.');
+                } else {
+                    const error = await response.json();
+                    document.getElementById('registerError').textContent = error.detail;
+                    document.getElementById('registerError').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('registerError').textContent = 'Network error. Please try again.';
+                document.getElementById('registerError').style.display = 'block';
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const formData = new FormData();
+                formData.append('username', username);
+                formData.append('password', password);
+
+                const response = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    token = data.access_token;
+                    localStorage.setItem('token', token);
+                    await loadDashboard();
+                } else {
+                    document.getElementById('loginError').textContent = 'Invalid credentials';
+                    document.getElementById('loginError').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('loginError').textContent = 'Network error. Please try again.';
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            token = null;
+            showScreen('loginScreen');
+        }
+
+        // Dashboard
+        async function loadDashboard() {
+            const response = await fetch(`${API_URL}/api/auth/me`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const user = await response.json();
+            document.getElementById('usernameDisplay').textContent = user.username;
+
+            const interviewsResponse = await fetch(`${API_URL}/api/interviews/`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const interviews = await interviewsResponse.json();
+
+            const list = document.getElementById('interviewList');
+            list.innerHTML = interviews.map(i => `
+                <li class="interview-item">
+                    <strong>${i.position}</strong> - ${i.difficulty} - ${i.status}
+                    ${i.overall_score ? `<br>Score: ${i.overall_score}/10` : ''}
+                </li>
+            `).join('');
+
+            showScreen('dashboardScreen');
+        }
+
+        function showDashboard() {
+            loadDashboard();
+        }
+
+        function showNewInterview() {
+            showScreen('newInterviewScreen');
+        }
+
+        // Interview flow
+        async function startInterview() {
+            const position = document.getElementById('position').value;
+            const difficulty = document.getElementById('difficulty').value;
+
+            const response = await fetch(`${API_URL}/api/interviews/`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ position, difficulty })
+            });
+
+            currentInterview = await response.json();
+            await generateQuestion();
+        }
+
+        async function generateQuestion() {
+            const response = await fetch(`${API_URL}/api/interviews/${currentInterview.id}/questions`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    interview_id: currentInterview.id,
+                    question_type: 'technical'
+                })
+            });
+
+            currentQuestion = await response.json();
+            document.getElementById('currentQuestion').textContent = currentQuestion.question_text;
+            document.getElementById('userAnswer').value = '';
+            document.getElementById('questionSection').style.display = 'block';
+            document.getElementById('evaluationSection').style.display = 'none';
+            showScreen('interviewScreen');
+        }
+
+        async function submitAnswer() {
+            const answer = document.getElementById('userAnswer').value;
+            if (!answer.trim()) {
+                alert('Please provide an answer');
+                return;
+            }
+
+            document.getElementById('questionSection').style.display = 'none';
+            document.getElementById('loadingSection').style.display = 'block';
+
+            const response = await fetch(
+                `${API_URL}/api/interviews/${currentInterview.id}/questions/${currentQuestion.id}/answer`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ answer })
+                }
+            );
+
+            const result = await response.json();
+            displayEvaluation(result.ai_evaluation);
+        }
+
+        function displayEvaluation(evaluation) {
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('scoreDisplay').textContent = evaluation.score;
+            document.getElementById('feedbackText').textContent = evaluation.feedback;
+
+            document.getElementById('strengthsList').innerHTML =
+                evaluation.strengths.map(s => `<li>${s}</li>`).join('');
+            document.getElementById('improvementsList').innerHTML =
+                evaluation.improvements.map(i => `<li>${i}</li>`).join('');
+
+            // Display rubric scores if available
+            if (evaluation.rubric_scores) {
+                const rubric = evaluation.rubric_scores;
+                document.getElementById('rubricProblem').textContent = `${rubric.problem_understanding}/10`;
+                document.getElementById('rubricProblemBar').style.width = `${rubric.problem_understanding * 10}%`;
+                document.getElementById('rubricApproach').textContent = `${rubric.approach_correctness}/10`;
+                document.getElementById('rubricApproachBar').style.width = `${rubric.approach_correctness * 10}%`;
+                document.getElementById('rubricEdge').textContent = `${rubric.edge_cases}/10`;
+                document.getElementById('rubricEdgeBar').style.width = `${rubric.edge_cases * 10}%`;
+                document.getElementById('rubricComm').textContent = `${rubric.communication}/10`;
+                document.getElementById('rubricCommBar').style.width = `${rubric.communication * 10}%`;
+                document.getElementById('rubricScoresSection').style.display = 'block';
+            } else {
+                document.getElementById('rubricScoresSection').style.display = 'none';
+            }
+
+            // Display decomposition analysis if available
+            if (evaluation.decomposition) {
+                const decomp = evaluation.decomposition;
+                document.getElementById('decompConceptual').textContent =
+                    decomp.conceptual_understanding || 'N/A';
+                document.getElementById('decompLogical').textContent =
+                    decomp.logical_structure || 'N/A';
+                document.getElementById('decompTechnical').textContent =
+                    decomp.technical_depth || 'N/A';
+                document.getElementById('decompCommunication').textContent =
+                    decomp.communication_clarity || 'N/A';
+
+                // Show red flags if any
+                if (decomp.red_flags && decomp.red_flags.length > 0 && decomp.red_flags[0] !== '') {
+                    document.getElementById('redFlagsContainer').style.display = 'block';
+                    document.getElementById('decompRedFlags').innerHTML =
+                        decomp.red_flags.map(f => `<li>${f}</li>`).join('');
+                } else {
+                    document.getElementById('redFlagsContainer').style.display = 'none';
+                }
+
+                document.getElementById('decompositionSection').style.display = 'block';
+            } else {
+                document.getElementById('decompositionSection').style.display = 'none';
+            }
+
+            document.getElementById('evaluationSection').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            generateQuestion();
+        }
+
+        async function completeInterview() {
+            const response = await fetch(`${API_URL}/api/interviews/${currentInterview.id}/complete`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const result = await response.json();
+            document.getElementById('overallScore').textContent = result.overall_score.toFixed(1);
+            document.getElementById('overallFeedback').textContent = result.feedback;
+            showScreen('resultsScreen');
+        }
+
+        // Initialize
+        if (token) {
+            loadDashboard();
+        }
+    </script>
+</body>
+
+</html>
